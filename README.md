@@ -1,10 +1,143 @@
-# DevOps Bootcamp Projects
+# DevOps Projects
 
-A list of demo projects completed during the [TechWorld with Nana – DevOps Bootcamp](https://www.techworld-with-nana.com/devops-bootcamp). These projects demonstrate practical implementations of core DevOps concepts, tools, and workflows.
+### Complete CI/CD Pipeline with EKS and AWS ECR
 
-### 1. Create server and deploy application on DigitalOcean
+**Area:** Kubernetes on AWS - EKS
 
-**Module:** 5 - Cloud & IaaS Basics - DigitalOcean
+**Repository:** https://github.com/explicit-logic/eks-module-11.7
+
+**Technologies:** `Kubernetes` `Jenkins` `AWS EKS` `AWS ECR` `eksctl` `Java` `Maven` `Linux` `Docker` `Git`
+
+**Project Description:**
+
+A complete CI/CD pipeline that takes a Java app from source code all the way to a running deployment on an EKS cluster in AWS.
+
+- Create a private AWS ECR Docker repository and configure Jenkins and the EKS cluster to access it securely
+- Install kubeconfig on the Jenkins server and map the Jenkins IAM user into the cluster with `eksctl create iamidentitymapping`
+- Configure a multibranch pipeline with GitHub credentials for branch-based builds
+- Pipeline stages:
+  - CI step: Increment version
+  - CI step: Build artifact for Java Maven application
+  - CI step: Build and push Docker image to AWS ECR
+  - CD step: Deploy new application version to EKS cluster, injecting the image into Kubernetes manifests with `envsubst`
+  - CD step: Commit the version update
+- Prevent the CI commit loop with the Ignore Committer Strategy plugin, so pipeline-authored commits don't trigger new builds
+
+---
+
+### Automate Kubernetes Deployment
+
+**Area:** Configuration Management with Ansible
+
+**Repository:** https://github.com/explicit-logic/ansible-module-15.6
+
+**Technologies:** `Ansible` `Terraform` `Kubernetes` `AWS EKS` `Nginx` `Python` `uv` `Linux`
+
+**Project Description:**
+
+Terraform spins up an EKS cluster on AWS, then an Ansible playbook deploys an Nginx application into a new Kubernetes namespace.
+
+- Provision the VPC and an EKS cluster with Terraform
+- Write an Ansible playbook that uses the `kubernetes.core.k8s` module to deploy Nginx to a dedicated namespace
+- Expose Nginx via a LoadBalancer Service, so AWS provisions an external load balancer reachable from the browser
+- Manage the Python dependencies required by the Ansible Kubernetes module (Kubernetes client, PyYAML, jsonpatch) with uv
+
+---
+
+### Complete CI/CD with Terraform
+
+**Area:** Infrastructure as Code with Terraform
+
+**Repository:** https://github.com/explicit-logic/terraform-module-12.5
+
+**Technologies:** `Terraform` `Jenkins` `Docker` `AWS` `Git` `Java` `Maven` `Linux` `Docker Hub`
+
+**Project Description:**
+
+A complete CI/CD pipeline for a Java application that builds an artifact, ships a Docker image to Docker Hub, provisions an AWS EC2 instance with Terraform, and deploys the containerized app to it via Docker Compose - all orchestrated by a single Jenkins multibranch pipeline.
+
+- Create SSH Key Pair
+- Install Terraform inside Jenkins container
+- Add Terraform configuration (VPC, subnet, security group, EC2 instance) to the application's git repository, with a user-data script that installs Docker and Docker Compose at boot
+- Store AWS keys, SSH keys, and Docker credentials as Jenkins credentials; pass values into Terraform with `TF_VAR_` and read them back with `terraform output`
+- Pipeline stages:
+  - CI step: Build artifact for Java Maven application
+  - CI step: Build and push Docker image to Docker Hub
+  - CD step: Automatically provision EC2 instance using Terraform
+  - CD step: Deploy new application version on the provisioned EC2 instance with Docker Compose
+
+---
+
+### Deploy a Microservices Application on Kubernetes with Production & Security Best Practices
+
+**Area:** Container Orchestration with Kubernetes
+
+**Repository:** https://github.com/explicit-logic/kubernetes-module-10.5
+
+**Technologies:** `Kubernetes` `Redis` `Linux` `DigitalOcean Kubernetes`
+
+**Project Description:**
+
+Deploys a microservice online shop to a managed Kubernetes cluster on DigitalOcean, then hardens it for production.
+
+- Create Kubernetes manifests (Deployments and Services) for all 11 microservices in a single `config.yaml`, applied to its own namespace
+- Provision a managed Kubernetes cluster on DigitalOcean and connect to it locally via kubeconfig
+- Add readiness and liveness probes so Kubernetes restarts unhealthy pods and routes traffic only to ready ones
+- Set CPU and memory requests and limits on every container
+- Switch the frontend Service from NodePort to LoadBalancer and scale every Deployment to 2 replicas for high availability
+
+---
+
+### Ansible Integration in Jenkins
+
+**Area:** Configuration Management with Ansible
+
+**Repository:** https://github.com/explicit-logic/ansible-module-15.7
+
+**Technologies:** `Ansible` `Jenkins` `DigitalOcean` `AWS` `Boto3` `Docker` `Java` `Maven` `Linux` `Git`
+
+**Project Description:**
+
+Jenkins connects to a remote Ansible control node and runs a playbook that configures 2 AWS EC2 managed nodes, tying together DigitalOcean and AWS in a fully automated, end-to-end pipeline.
+
+- Create and configure a dedicated server for Jenkins
+- Create and configure a dedicated server (DigitalOcean droplet) for the Ansible Control Node
+- Write an Ansible Playbook that installs Docker and docker-compose on 2 EC2 Instances, using architecture detection via `uname -m`
+- Use a dynamic AWS inventory (`aws_ec2` plugin) so EC2 IPs are discovered at runtime instead of being hardcoded
+- Add SSH key file credentials in Jenkins for the Ansible Control Node server and Ansible Managed Node servers
+- The Jenkinsfile does the following:
+  - Connect to the remote Ansible Control Node server
+  - Copy Ansible playbook and configuration files to the remote Ansible Control Node server
+  - Copy the SSH keys for the Ansible Managed Node servers to the Ansible Control Node server
+  - Install Ansible, Python3 and Boto3 on the Ansible Control Node server
+  - Execute the playbook remotely on the Control Node to configure the 2 EC2 Managed Nodes
+
+---
+
+### Website Monitoring and Recovery
+
+**Area:** Automation with Python
+
+**Repository:** https://github.com/explicit-logic/python-module-14.5
+
+**Technologies:** `Python` `DigitalOcean` `Docker` `Nginx` `Paramiko` `Linux`
+
+**Project Description:**
+
+A Python script that monitors a website and automatically recovers it when it goes down, with two-tier failure handling.
+
+- Create a DigitalOcean droplet running an Nginx Docker container as the monitored target
+- Write an HTTP health check that validates the response status and handles an unreachable site separately from a non-200 response
+- Send email alerts over SMTP when the website is down
+- Restart the stopped container over SSH with Paramiko when the application is down
+- Reboot the droplet via the DigitalOcean API (pydo) when the server is unreachable, wait until it is active, then restart the container
+- Run the check every 5 minutes with the `schedule` library; keep IPs, tokens, and key paths in environment variables
+
+---
+
+### Create server and deploy application on DigitalOcean
+
+**Area:** Cloud & IaaS Basics - DigitalOcean
 
 **Repository:** https://github.com/explicit-logic/iaas-module-5
 
@@ -14,13 +147,13 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 2. Run Nexus on Droplet and Publish Artifacts to Nexus
+### Run Nexus on Droplet and Publish Artifacts to Nexus
 
-**Module:** 6 - Artifact Repository Manager with Nexus
+**Area:** Artifact Repository Manager with Nexus
 
 **Repository:** https://github.com/explicit-logic/artifact-module-6
 
-**Technologies used:** `Nexus` `DigitalOcean` `Linux` `Java` `Gradle` `Maven`
+**Technologies:** `Nexus` `DigitalOcean` `Linux` `Java` `Gradle` `Maven`
 
 **Project Description:**
 - Install and configure Nexus from scratch on a cloud server
@@ -30,13 +163,13 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 3. Use Docker for local development
+### Use Docker for local development
 
-**Module:** 7 - Containers with Docker
+**Area:** Containers with Docker
 
 **Repository:** https://github.com/explicit-logic/docker-module-7.1
 
-**Technologies used:** `Docker` `Node.js` `MongoDB` `MongoExpress`
+**Technologies:** `Docker` `Node.js` `MongoDB` `MongoExpress`
 
 **Project Description:**
 - Create `Dockerfile` for Nodejs application and build Docker image
@@ -45,13 +178,13 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 4. Create Docker repository on Nexus and push to it
+### Create Docker repository on Nexus and push to it
 
-**Module:** 7 - Containers with Docker
+**Area:** Containers with Docker
 
 **Repository:** https://github.com/explicit-logic/docker-module-7.5
 
-**Technologies used:** Docker, Nexus, DigitalOcean, Linux
+**Technologies:** `Docker` `Nexus` `DigitalOcean` `Linux`
 
 **Project Description:**
 
@@ -62,30 +195,29 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 5. Deploy Docker application on a server with Docker Compose
+### Deploy Docker application on a server with Docker Compose
 
-**Module:** 7 - Containers with Docker
+**Area:** Containers with Docker
 
 **Repository:** https://github.com/explicit-logic/docker-module-7.6
 
-**Technologies used:** Docker, Nexus, Node.js, MongoDB, MongoExpress
+**Technologies:** `Docker` `Nexus` `Node.js` `MongoDB` `MongoExpress`
 
 **Project Description:**
 
 - Copy Docker-compose file to remote server
 - Login to private Docker registry on remote server to fetch our app image
-- Start our application container with MongoDB and
-- MongoExpress services using docker compose
+- Start the application container together with MongoDB and MongoExpress services using Docker Compose
 
 ---
 
-### 6. Deploy Nexus as Docker container
+### Deploy Nexus as Docker container
 
-**Module:** 7 - Containers with Docker
+**Area:** Containers with Docker
 
 **Repository:** https://github.com/explicit-logic/docker-module-7.7
 
-**Technologies used:** Docker, Nexus, DigitalOcean, Linux
+**Technologies:** `Docker` `Nexus` `DigitalOcean` `Linux`
 
 **Project Description:**
 
@@ -94,13 +226,13 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 7. Install Jenkins on DigitalOcean
+### Install Jenkins on DigitalOcean
 
-**Module:** 8 - Build Automation & CI/CD with Jenkins
+**Area:** Build Automation & CI/CD with Jenkins
 
 **Repository:** https://github.com/explicit-logic/jenkins-module-8.1
 
-**Technologies used:** Jenkins, Docker, DigitalOcean, Linux
+**Technologies:** `Jenkins` `Docker` `DigitalOcean` `Linux`
 
 **Project Description:**
 
@@ -110,13 +242,13 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 
 ---
 
-### 8. Create a CI Pipeline with Jenkinsfile (Freestyle, Pipeline, Multibranch Pipeline)
+### Create a CI Pipeline with Jenkinsfile (Freestyle, Pipeline, Multibranch Pipeline)
 
-**Module:** 8 - Build Automation & CI/CD with Jenkins
+**Area:** Build Automation & CI/CD with Jenkins
 
 **Repository:** https://github.com/explicit-logic/jenkins-module-8.2
 
-**Technologies used:** Jenkins, Docker, Linux, Git, Java, Maven
+**Technologies:** `Jenkins` `Docker` `Linux` `Git` `Java` `Maven`
 
 **Project Description:**
 
@@ -124,20 +256,20 @@ A list of demo projects completed during the [TechWorld with Nana – DevOps Boo
 - Make Docker available on Jenkins server
 - Create Jenkins credentials for a git repository
 - Create different Jenkins job types (Freestyle, Pipeline, Multibranch pipeline) for the Java Maven project with Jenkinsfile to:
-  - a. Connect to the application’s git repository
-  - b. Build Jar
-  - c. Build Docker Image
-  - d. Push to private DockerHub repository
+  - Connect to the application’s git repository
+  - Build Jar
+  - Build Docker Image
+  - Push to private DockerHub repository
 
 ---
 
-### 9. Create a Jenkins Shared Library
+### Create a Jenkins Shared Library
 
-**Module:** 8 - Build Automation & CI/CD with Jenkins
+**Area:** Build Automation & CI/CD with Jenkins
 
 **Repository:** https://github.com/explicit-logic/jenkins-module-8.3
 
-**Technologies used:** Jenkins, Groovy, Docker, Git, Java, Maven
+**Technologies:** `Jenkins` `Groovy` `Docker` `Git` `Java` `Maven`
 
 **Project Description:**
 
@@ -149,13 +281,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 10. Configure Webhook to trigger CI Pipeline automatically on every change
+### Configure Webhook to trigger CI Pipeline automatically on every change
 
-**Module:** 8 - Build Automation & CI/CD with Jenkins
+**Area:** Build Automation & CI/CD with Jenkins
 
 **Repository:** https://github.com/explicit-logic/jenkins-module-8.4
 
-**Technologies used:** Jenkins, GitHub, Git, Docker, Java, Maven
+**Technologies:** `Jenkins` `GitHub` `Git` `Docker` `Java` `Maven`
 
 **Project Description:**
 
@@ -165,17 +297,17 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 11. Dynamically Increment Application version in Jenkins Pipeline
+### Dynamically Increment Application version in Jenkins Pipeline
 
-**Module:** 8 - Build Automation & CI/CD with Jenkins
+**Area:** Build Automation & CI/CD with Jenkins
 
 **Repository:** https://github.com/explicit-logic/jenkins-module-8.5
 
-**Technologies used:** Jenkins, Docker, GitHub, Git, Java, Maven
+**Technologies:** `Jenkins` `Docker` `GitHub` `Git` `Java` `Maven`
 
 **Project Description:**
 
-- Configure CI step:Increment patch version
+- Configure CI step: Increment patch version
 - Configure CI step: Build Java application and clean old artifacts
 - Configure CI step: Build Image with dynamic Docker Image Tag
 - Configure CI step: Push Image to private DockerHub repository
@@ -184,13 +316,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 12. Deploy Web Application on EC2 Instance (manually)
+### Deploy Web Application on EC2 Instance (manually)
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.1
 
-**Technologies used:** AWS, Docker, Linux
+**Technologies:** `AWS` `Docker` `Linux`
 
 **Project Description:**
 
@@ -200,13 +332,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 13. CD - Deploy Application from Jenkins Pipeline to EC2 Instance (automatically with docker)
+### CD - Deploy Application from Jenkins Pipeline to EC2 Instance (automatically with docker)
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.2
 
-**Technologies used:** AWS, Jenkins, Docker, Linux, Git, Java, Maven, Docker Hub
+**Technologies:** `AWS` `Jenkins` `Docker` `Linux` `Git` `Java` `Maven` `Docker Hub`
 
 **Project Description:**
 
@@ -217,13 +349,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 14. CD - Deploy Application from Jenkins Pipeline on EC2 Instance (automatically with docker-compose)
+### CD - Deploy Application from Jenkins Pipeline on EC2 Instance (automatically with docker-compose)
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.3
 
-**Technologies used:** AWS, Jenkins, Docker, Linux, Git, Java, Maven, Docker Hub
+**Technologies:** `AWS` `Jenkins` `Docker` `Linux` `Git` `Java` `Maven` `Docker Hub`
 
 **Project Description:**
 
@@ -234,13 +366,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 15. Complete the CI/CD Pipeline (Docker-Compose, Dynamic versioning)
+### Complete the CI/CD Pipeline (Docker-Compose, Dynamic versioning)
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.4
 
-**Technologies used:** AWS, Jenkins, Docker, Linux, Git, Java, Maven, Docker Hub
+**Technologies:** `AWS` `Jenkins` `Docker` `Linux` `Git` `Java` `Maven` `Docker Hub`
 
 **Project Description:**
 
@@ -252,13 +384,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 16. Create repository on AWS and push to private Docker registry
+### Create repository on AWS and push to private Docker registry
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.5
 
-**Technologies used:** Docker, Amazon ECR
+**Technologies:** `Docker` `Amazon ECR`
 
 **Project Description:**
 
@@ -267,13 +399,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 17. Interacting with AWS CLI
+### Interacting with AWS CLI
 
-**Module:** 9 - AWS Services
+**Area:** AWS Services
 
 **Repository:** https://github.com/explicit-logic/aws-module-9.6
 
-**Technologies used:** AWS, Linux
+**Technologies:** `AWS` `Linux`
 
 **Project Description:**
 
@@ -285,13 +417,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 18. Deploy MongoDB and Mongo Express into local K8s cluster
+### Deploy MongoDB and Mongo Express into local K8s cluster
 
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.1
 
-**Technologies used:** Kubernetes, Docker, MongoDB, Mongo Express
+**Technologies:** `Kubernetes` `Docker` `MongoDB` `Mongo Express`
 
 **Project Description:**
 
@@ -300,13 +432,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 19. Deploy Mosquitto message broker with ConfigMap and Secret Volume Types
+### Deploy Mosquitto message broker with ConfigMap and Secret Volume Types
 
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.2
 
-**Technologies used:** Kubernetes, Docker, Mosquitto
+**Technologies:** `Kubernetes` `Docker` `Mosquitto`
 
 **Project Description:**
 
@@ -314,13 +446,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 20. Install a stateful service (MongoDB) on Kubernetes using Helm
+### Install a stateful service (MongoDB) on Kubernetes using Helm
 
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.3
 
-**Technologies used:** K8s, Helm, MongoDB, Mongo Express, DigitalOcean Kubernetes, Linux
+**Technologies:** `K8s` `Helm` `MongoDB` `Mongo Express` `DigitalOcean Kubernetes` `Linux`
 
 **Project Description:**
 
@@ -332,13 +464,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 21. Deploy NodeJS application in K8s cluster from private Docker registry
+### Deploy NodeJS application in K8s cluster from private Docker registry
 
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.4
 
-**Technologies used:** Kubernetes, Helm, AWS ECR, Docker
+**Technologies:** `Kubernetes` `Helm` `AWS ECR` `Docker`
 
 **Project Description:**
 
@@ -348,28 +480,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 22. Deploy a Microservices Application on Kubernetes with Production & Security Best Practices
+### Create Helm Chart for Microservices
 
-**Module:** 10 - Container Orchestration with Kubernetes
-
-**Repository:** https://github.com/explicit-logic/kubernetes-module-10.5
-
-**Technologies used:** Kubernetes, Redis, Linux, DigitalOcean Managed Kubernetes
-
-**Project Description:**
-
-- Create Kubernetes manifests (Deployments and Services) for all microservices of an online shop application
-- Deploy the full microservices stack to a DigitalOcean managed Kubernetes cluster
-
----
-
-### 23. Create Helm Chart for Microservices
-
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.6
 
-**Technologies used:** Kubernetes, Helm
+**Technologies:** `Kubernetes` `Helm`
 
 **Project Description:**
 
@@ -377,13 +494,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 24. Deploy Microservices with Helmfile
+### Deploy Microservices with Helmfile
 
-**Module:** 10 - Container Orchestration with Kubernetes
+**Area:** Container Orchestration with Kubernetes
 
 **Repository:** https://github.com/explicit-logic/kubernetes-module-10.7
 
-**Technologies used:** Kubernetes, Helm, Helmfile
+**Technologies:** `Kubernetes` `Helm` `Helmfile`
 
 **Project Description:**
 
@@ -392,13 +509,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 25. Create AWS EKS cluster with a Node Group
+### Create AWS EKS cluster with a Node Group
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.1
 
-**Technologies used:** Kubernetes, AWS EKS
+**Technologies:** `Kubernetes` `AWS EKS`
 
 **Project Description:**
 
@@ -411,13 +528,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 26. Create EKS cluster with Fargate profile
+### Create EKS cluster with Fargate profile
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.2
 
-**Technologies used:** Kubernetes, AWS EKS, AWS Fargate
+**Technologies:** `Kubernetes` `AWS EKS` `AWS Fargate`
 
 **Project Description:**
 
@@ -427,13 +544,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 27. Create EKS cluster with eksctl
+### Create EKS cluster with eksctl
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.3
 
-**Technologies used:** `Kubernetes`, `AWS EKS`, `eksctl`, `Linux`
+**Technologies:** `Kubernetes` `AWS EKS` `eksctl` `Linux`
 
 **Project Description:**
 
@@ -441,13 +558,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 28. CD - Deploy to EKS cluster from Jenkins Pipeline
+### CD - Deploy to EKS cluster from Jenkins Pipeline
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.4
 
-**Technologies used:** `Kubernetes`, `Jenkins`, `AWS EKS`, `Docker`, `Linux`
+**Technologies:** `Kubernetes` `Jenkins` `AWS EKS` `Docker` `Linux`
 
 **Project Description:**
 
@@ -458,13 +575,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 29. CD - Deploy to DigitalOcean Kubernetes cluster from Jenkins Pipeline
+### CD - Deploy to DigitalOcean Kubernetes cluster from Jenkins Pipeline
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.5
 
-**Technologies used:** `Kubernetes`, `Jenkins`, `DigitalOcean Kubernetes`, `Docker`, `Linux`
+**Technologies:** `Kubernetes` `Jenkins` `DigitalOcean Kubernetes` `Docker` `Linux`
 
 **Project Description:**
 
@@ -474,56 +591,34 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 30. Complete CI/CD Pipeline with EKS and private DockerHub registry
+### Complete CI/CD Pipeline with EKS and private DockerHub registry
 
-**Module:** 11 - Kubernetes on AWS - EKS
+**Area:** Kubernetes on AWS - EKS
 
 **Repository:** https://github.com/explicit-logic/eks-module-11.6
 
-**Technologies used:** `Kubernetes`, `Jenkins`, `AWS EKS`, `Docker Hub`, `Java, Maven`, `Linux`, `Docker`, `Git`
+**Technologies:** `Kubernetes` `Jenkins` `AWS EKS` `Docker Hub` `Java` `Maven` `Linux` `Docker` `Git`
 
 **Project Description:**
 
 - Write K8s manifest files for Deployment and Service configuration
 - Integrate deploy step in the CI/CD pipeline to deploy newly built application image from DockerHub private registry to the EKS cluster
-- So the complete CI/CD project we build has the following configuration:
-   - a. CI step: Increment version
-   - b. CI step: Build artifact for Java Maven application
-   - c. CI step: Build and push Docker image to DockerHub
-   - d. CD step: Deploy new application version to EKS cluster
-   - e. CD step: Commit the version update
+- Pipeline stages:
+   - CI step: Increment version
+   - CI step: Build artifact for Java Maven application
+   - CI step: Build and push Docker image to DockerHub
+   - CD step: Deploy new application version to EKS cluster
+   - CD step: Commit the version update
 
 ---
 
-### 31. Complete CI/CD Pipeline with EKS and AWS ECR
+### Automate AWS Infrastructure
 
-**Module:** 11 - Kubernetes on AWS - EKS
-
-**Repository:** https://github.com/explicit-logic/eks-module-11.7
-
-**Technologies used:** `Kubernetes`, `Jenkins`, `AWS EKS`, `AWS ECR`, `Java`, `Maven`, `Linux`, `Docker`, `Git`
-
-**Project Description:**
-
-- Create private AWS ECR Docker repository
-- Adjust Jenkinsfile to build and push Docker Image to AWS ECR
-- Integrate deploying to K8s cluster in the CI/CD pipeline from AWS ECR private registry
-- So the complete CI/CD project we build has the following configuration:
-   - a.CI step:Increment version
-   - b.CI step: Build artifact for Java Maven application
-   - c.CI step: Build and push Docker image to AWS ECR
-   - d.CD step: Deploy new application version to EKS cluster
-   - e.CD step: Commit the version update
-
----
-
-### 32. Automate AWS Infrastructure
-
-**Module:** 12 - Infrastructure as Code with Terraform
+**Area:** Infrastructure as Code with Terraform
 
 **Repository:** https://github.com/explicit-logic/terraform-module-12.1
 
-**Technologies used:** `Terraform`, `AWS`, `Docker`, `Linux`, `Git`
+**Technologies:** `Terraform` `AWS` `Docker` `Linux` `Git`
 
 **Project Description:**
 
@@ -532,13 +627,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 33. Modularize Project
+### Modularize Project
 
-**Module:** 12 - Infrastructure as Code with Terraform
+**Area:** Infrastructure as Code with Terraform
 
 **Repository:** https://github.com/explicit-logic/terraform-module-12.2
 
-**Technologies used:** `Terraform`, `AWS`, `Docker`, `Linux`, `Git`
+**Technologies:** `Terraform` `AWS` `Docker` `Linux` `Git`
 
 **Project Description:**
 
@@ -546,13 +641,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 34. Terraform & AWS EKS
+### Terraform & AWS EKS
 
-**Module:** 12 - Infrastructure as Code with Terraform
+**Area:** Infrastructure as Code with Terraform
 
 **Repository:** https://github.com/explicit-logic/terraform-module-12.3
 
-**Technologies used:** `Terraform`, `AWS EKS`, `Docker`, `Linux`, `Git`
+**Technologies:** `Terraform` `AWS EKS` `Docker` `Linux` `Git`
 
 **Project Description:**
 
@@ -560,37 +655,13 @@ Create a Jenkins Shared Library to extract common build logic:
 
 ---
 
-### 35. Complete CI/CD with Terraform
+### Configure a Shared Remote State
 
-**Module:** 12 - Infrastructure as Code with Terraform
-
-**Repository:** https://github.com/explicit-logic/terraform-module-12.5
-
-**Technologies used:** `Terraform`, `Jenkins`, `Docker`, `AWS`, `Git`, `Java`, `Maven`, `Linux`, `Docker Hub`
-
-**Project Description:**
-
-Integrate provisioning stage into complete CI/CD Pipeline to automate provisioning server instead of deploying to an existing server.
-
-- Create SSH Key Pair
-- Install Terraform inside Jenkins container
-- Add Terraform configuration to application’s git repository
-- Adjust Jenkinsfile to add “provision” step to the CI/CD pipeline that provisions EC2 instance
-- So the complete CI/CD project we build has the following configuration:
-  - a.CI step: Build artifact for Java Maven application
-  - b.CI step: Build and push Docker image to Docker Hub
-  - c.CD step: Automatically provision EC2 instance using TF
-  - d.CD step: Deploy new application version on the provisioned EC2 instance with Docker Compose
-
----
-
-### 36. Configure a Shared Remote State
-
-**Module:** 12 - Infrastructure as Code with Terraform
+**Area:** Infrastructure as Code with Terraform
 
 **Repository:** https://github.com/explicit-logic/terraform-module-12.4
 
-**Technologies used:** `Terraform`, `AWS S3`
+**Technologies:** `Terraform` `AWS S3`
 
 **Project Description:**
 
@@ -598,13 +669,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 37. Write Countdown Application
+### Write Countdown Application
 
-**Module:** 13 - Programming with Python
+**Area:** Programming with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-13.1
 
-**Technologies used:** `Python`, `PyCharm`, `Git`
+**Technologies:** `Python` `PyCharm` `Git`
 
 **Project Description:**
 
@@ -612,13 +683,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 38. Automation with Python — Working with Spreadsheets
+### Automation with Python — Working with Spreadsheets
 
-**Module:** 13 - Programming with Python
+**Area:** Programming with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-13.2
 
-**Technologies used:** `Python`, `PyCharm`, `Git`
+**Technologies:** `Python` `PyCharm` `Git`
 
 **Project Description:**
 
@@ -626,13 +697,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 39. API Request to GitHub
+### API Request to GitHub
 
-**Module:** 13 - Programming with Python
+**Area:** Programming with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-13.3
 
-**Technologies used:** `Python`, `PyCharm`, `Git`
+**Technologies:** `Python` `PyCharm` `Git`
 
 **Project Description:**
 
@@ -640,13 +711,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 40. Health Check: EC2 Status Checks
+### Health Check: EC2 Status Checks
 
-**Module:** 14 - Automation with Python
+**Area:** Automation with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-14.1
 
-**Technologies used:** `Python`, `Boto3`, `AWS`, `Terraform`
+**Technologies:** `Python` `Boto3` `AWS` `Terraform`
 
 **Project Description:**
 
@@ -656,13 +727,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 41. Automate configuring EC2 Server Instances
+### Automate configuring EC2 Server Instances
 
-**Module:** 14 - Automation with Python
+**Area:** Automation with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-14.2
 
-**Technologies used:** `Python`, `Boto3`, `AWS`
+**Technologies:** `Python` `Boto3` `AWS`
 
 **Project Description:**
 
@@ -670,13 +741,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 42. Automate displaying EKS cluster information
+### Automate displaying EKS cluster information
 
-**Module:** 14 - Automation with Python
+**Area:** Automation with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-14.3
 
-**Technologies used:** `Python`, `Boto3`, `AWS EKS`
+**Technologies:** `Python` `Boto3` `AWS EKS`
 
 **Project Description:**
 
@@ -684,13 +755,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 43. Data Backup & Restore
+### Data Backup & Restore
 
-**Module:** 14 - Automation with Python
+**Area:** Automation with Python
 
 **Repository:** https://github.com/explicit-logic/python-module-14.4
 
-**Technologies used:** `Python`, `Boto3`, `AWS`
+**Technologies:** `Python` `Boto3` `AWS`
 
 **Project Description:**
 
@@ -700,31 +771,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 44. Website Monitoring and Recovery
+### Automate Node.js application Deployment
 
-**Module:** 14 - Automation with Python
-
-**Repository:** https://github.com/explicit-logic/python-module-14.5
-
-**Technologies used:** `Python`, `DigitalOcean`, `Docker`, `Linux`
-
-**Project Description:**
-
-- Create a server on a cloud platform
-- Install Docker and run a Docker container on the remote server
-- Write a Python script that monitors the website by accessing it and validating the HTTP response
-- Write a Python script that sends an email notification when website is down
-- Write a Python script that automatically restarts the application & server when the application is down
-
----
-
-### 45. Automate Node.js application Deployment
-
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.1
 
-**Technologies used:** `Ansible`, `Node.js`, `DigitalOcean`, `Linux`
+**Technologies:** `Ansible` `Node.js` `DigitalOcean` `Linux`
 
 **Project Description:**
 
@@ -733,13 +786,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 46. Automate Nexus Deployment
+### Automate Nexus Deployment
 
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.2
 
-**Technologies used:** `Ansible`, `Nexus`, `DigitalOcean`, `Java`, `Linux`
+**Technologies:** `Ansible` `Nexus` `DigitalOcean` `Java` `Linux`
 
 **Project Description:**
 
@@ -748,13 +801,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 47. Ansible & Docker
+### Ansible & Docker
 
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.3
 
-**Technologies used:** `Ansible`, `AWS`, `Docker`, `Terraform`, `Linux`
+**Technologies:** `Ansible` `AWS` `Docker` `Terraform` `Linux`
 
 **Project Description:**
 
@@ -763,13 +816,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 48. Ansible Integration in Terraform
+### Ansible Integration in Terraform
 
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.4
 
-**Technologies used:** `Ansible`, `Terraform`, `AWS`, `Docker`, `Linux`
+**Technologies:** `Ansible` `Terraform` `AWS` `Docker` `Linux`
 
 **Project Description:**
 
@@ -778,13 +831,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 49. Configure Dynamic Inventory
+### Configure Dynamic Inventory
 
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.5
 
-**Technologies used:** `Ansible`, `Terraform`, `AWS`
+**Technologies:** `Ansible` `Terraform` `AWS`
 
 **Project Description:**
 
@@ -793,52 +846,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 50. Automate Kubernetes Deployment
+### Structure Playbooks with Ansible Roles
 
-**Module:** 15 - Configuration Management with Ansible
-
-**Repository:** https://github.com/explicit-logic/ansible-module-15.6
-
-**Technologies used:** `Ansible`, `Terraform`, `Kubernetes`, `AWS EKS`, `Python`, `Linux`
-
-**Project Description:**
-
-- Create EKS cluster with Terraform
-- Write Ansible Play to deploy application in a new K8s namespace
-
----
-
-### 51. Ansible Integration in Jenkins
-
-**Module:** 15 - Configuration Management with Ansible
-
-**Repository:** https://github.com/explicit-logic/ansible-module-15.7
-
-**Technologies used:** `Ansible`, `Jenkins`, `DigitalOcean`, `AWS`, `Boto3`, `Docker`, `Java`, `Maven`, `Linux`, `Git`
-
-**Project Description:**
-
-- Create and configure a dedicated server for Jenkins
-- Create and configure a dedicated server for Ansible Control Node
-- Write Ansible Playbook, which configures 2 EC2 Instances
-- Add ssh key file credentials in Jenkins for Ansible Control Node server and Ansible Managed Node servers
-- Configure Jenkins to execute the Ansible Playbook on remote Ansible Control Node server as part of the CI/CD pipeline
-- So the Jenkinsfile configuration will do the following:
-  - a.Connect to the remote Ansible Control Node server
-  - b.Copy Ansible playbook and configuration files to the remote Ansible Control Node server
-  - c.Copy the ssh keys for the Ansible Managed Node servers to the Ansible Control Node server
-  - d.Install Ansible, Python3 and Boto3 on the Ansible Control Node server
-  - e.With everything installed and copied to the remote Ansible Control Node server, execute the playbook remotely on that Control Node that will configure the 2 EC2 Managed Nodes
-
----
-
-### 52. Structure Playbooks with Ansible Roles
-
-**Module:** 15 - Configuration Management with Ansible
+**Area:** Configuration Management with Ansible
 
 **Repository:** https://github.com/explicit-logic/ansible-module-15.8
 
-**Technologies used:** `Ansible`, `Docker`, `AWS`, `Linux`
+**Technologies:** `Ansible` `Docker` `AWS` `Linux`
 
 **Project Description:**
 
@@ -846,13 +860,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 53. Install Prometheus Stack in Kubernetes
+### Install Prometheus Stack in Kubernetes
 
-**Module:** 16 - Monitoring with Prometheus
+**Area:** Monitoring with Prometheus
 
 **Repository:** https://github.com/explicit-logic/prometheus-module-16.1
 
-**Technologies used:** `Prometheus`, `Kubernetes`, `Helm`, `AWS EKS`, `eksctl`, `Grafana`, `Linux`
+**Technologies:** `Prometheus` `Kubernetes` `Helm` `AWS EKS` `eksctl` `Grafana` `Linux`
 
 **Project Description:**
 
@@ -861,13 +875,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 54. Configure Alerting for our Application
+### Configure Alerting for our Application
 
-**Module:** 16 - Monitoring with Prometheus
+**Area:** Monitoring with Prometheus
 
 **Repository:** https://github.com/explicit-logic/prometheus-module-16.2
 
-**Technologies used:** `Prometheus`, `Kubernetes`, `Linux`
+**Technologies:** `Prometheus` `Kubernetes` `Linux`
 
 **Project Description:**
 
@@ -877,13 +891,13 @@ Integrate provisioning stage into complete CI/CD Pipeline to automate provisioni
 
 ---
 
-### 55. Configure Monitoring for a Third-Party Application
+### Configure Monitoring for a Third-Party Application
 
-**Module:** 16 - Monitoring with Prometheus
+**Area:** Monitoring with Prometheus
 
 **Repository:** https://github.com/explicit-logic/prometheus-module-16.3
 
-**Technologies used:** `Prometheus`, `Kubernetes`, `Redis`, `Helm`, `Grafana`
+**Technologies:** `Prometheus` `Kubernetes` `Redis` `Helm` `Grafana`
 
 **Project Description:**
 
@@ -896,13 +910,13 @@ Monitor Redis by using Prometheus Exporter
 
 ---
 
-### 56. Configure Monitoring for Own Application
+### Configure Monitoring for Own Application
 
-**Module:** 16 - Monitoring with Prometheus
+**Area:** Monitoring with Prometheus
 
 **Repository:** https://github.com/explicit-logic/prometheus-module-16.4
 
-**Technologies used:** `Prometheus`, `Kubernetes`, `Node.js`, `Grafana`, `Docker`, `Docker Hub`
+**Technologies:** `Prometheus` `Kubernetes` `Node.js` `Grafana` `Docker` `Docker Hub`
 
 **Project Description:**
 
